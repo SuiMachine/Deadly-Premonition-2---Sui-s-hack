@@ -7,7 +7,7 @@ namespace SuisHack.Hacks
 	public static class ScreenHook
 	{
 		[HarmonyPrefix]
-		[HarmonyPatch(typeof(Screen), "SetResolution", [typeof(int), typeof(int), typeof(bool)])]
+		[HarmonyPatch(typeof(Screen), "SetResolution", new[] { typeof(int), typeof(int), typeof(bool) })]
 		public static bool SetResolution1()
 		{
 			var settings = ExposedSettings.Instance;

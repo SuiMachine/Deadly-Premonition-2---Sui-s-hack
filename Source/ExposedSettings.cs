@@ -113,6 +113,8 @@ namespace SuisHack
 		public ConfigEntry<GeometryImprovements> Entry_Other_GeometryImprovements;
 		public ConfigEntry<LightImprovements> Entry_Other_LightImprovements;
 		public ConfigEntry<bool> Entry_Other_EnableCheats;
+		public ConfigEntry<bool> Entry_Other_FixEnemyAudioPlayback;
+		public ConfigEntry<float> Entry_Other_EnemyBarkCooldown;
 
 		public ExposedSettings(ConfigFile fileInst)
 		{
@@ -325,6 +327,14 @@ namespace SuisHack
 			Entry_Other_GeometryImprovements = Config.Bind(CATEGORYNAME_OTHER, "Geometry improvements", GeometryImprovements.Enabled, description: "Runs additional scripts and shader replacement to improve geometry. Options are: \"Disabled\" / \"Enabled\" (only fixes some geometry issues and modifiers a few really bad LOD distance groups)");
 			Entry_Other_LightImprovements = Config.Bind(CATEGORYNAME_OTHER, "Improve lights", LightImprovements.Minor, description: "Modifies light sources to improve the game's looks. Options are: Disabled / Minor / All - All can introduce some performance problems. Minor should be generally safe.");
 			Entry_Other_EnableCheats = Config.Bind(CATEGORYNAME_OTHER, "Enable cheats", true, description: "Enables access to custom cheat menu.");
+
+			Entry_Other_FixEnemyAudioPlayback = Config.Bind(CATEGORYNAME_OTHER, "Fix enemy audio playback", true, description: "Modifies code responsible for enemy audio in order to prevent their lines from being cut off or interrupted. It also applies a bit of a cooldown to reduce enemy lines overlapping.");
+			Entry_Other_FixEnemyAudioPlayback.SettingChanged += (object sender, EventArgs e) => { Hacks.EnemySoundHook.Enabled = Entry_Other_FixEnemyAudioPlayback.Value; };
+			Hacks.EnemySoundHook.Enabled = Entry_Other_FixEnemyAudioPlayback.Value;
+
+			Entry_Other_EnemyBarkCooldown = Config.Bind(CATEGORYNAME_OTHER, "Enemy bark cooldown", 1.5f, description: "Minimum amount of seconds between voice lines of the same enemy.  Requires \"Fix enemy audio playback\" to be enabled. With it now no longer interrupting lines, a cooldown is required, so that certain enemies no longer spam multiple lines at the same time. This however won't prevent multiple enemies of the same time playing the same line.");
+			Entry_Other_EnemyBarkCooldown.SettingChanged += (object sender, EventArgs e) => { Hacks.EnemySoundHook.BarkCooldown = Entry_Other_EnemyBarkCooldown.Value; };
+			Hacks.EnemySoundHook.BarkCooldown = Entry_Other_EnemyBarkCooldown.Value;
 		}
 
 		public Tuple<int, int> Resolution;

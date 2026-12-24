@@ -898,6 +898,9 @@ namespace SuisHack
 			ExposedSettings.Instance.Entry_Other_InterpolateMovement.Value = GUILayout.Toggle(ExposedSettings.Instance.Entry_Other_InterpolateMovement.Value, "Interpolate movement");
 			GUILayout.EndHorizontal();
 			GUILayout.BeginHorizontal(GUI.skin.box);
+			ExposedSettings.Instance.Entry_Other_FixEnemyAudioPlayback.Value = GUILayout.Toggle(ExposedSettings.Instance.Entry_Other_FixEnemyAudioPlayback.Value, "Fix enemy audio playback");
+			GUILayout.EndHorizontal();
+			GUILayout.BeginHorizontal(GUI.skin.box);
 			GUILayout.Label($"* Geometry improvements ({ExposedSettings.Instance.Entry_Other_GeometryImprovements.Value}):");
 			if (GUILayout.Button("Disabled"))
 				ExposedSettings.Instance.Entry_Other_GeometryImprovements.Value = ExposedSettings.GeometryImprovements.Disabled;
