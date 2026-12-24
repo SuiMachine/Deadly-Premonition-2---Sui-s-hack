@@ -127,85 +127,30 @@ namespace SuisHack.KeyboardSupport
 
 		private InputDigitalActionData_t MenuTranslateDigitalInput(SteamInputHook.SteamInputDigital digitalAction)
 		{
-			return new InputDigitalActionData_t()
-			{
-				bActive = 1,
-				bState = Input.GetKeyDown(MenuTranslateDigitalBackToInput[(int)digitalAction]) ? (byte)1 : (byte)0
-			};
+			return GetStrokeInput(MenuTranslateDigitalBackToInput[(int)digitalAction]);
 		}
 
 		private InputDigitalActionData_t RedRoomTranslateDigitalInput(SteamInputHook.SteamInputDigital digitalAction)
 		{
-			return new InputDigitalActionData_t()
-			{
-				bActive = 1,
-				bState = Input.GetKeyDown(RedRoomTranslateDigitalBackToInput[(int)digitalAction]) ? (byte)1 : (byte)0
-			};
+			return GetStrokeInput(RedRoomTranslateDigitalBackToInput[(int)digitalAction]);
 		}
 
 		private InputDigitalActionData_t RedRoomWithQuestTranslateDigitalInput(SteamInputHook.SteamInputDigital digitalAction)
 		{
-			//Zoom in
-			if (digitalAction == SteamInputHook.SteamInputDigital.LB)
-			{
-				if (Input.mouseScrollDelta.y < -0.5f)
-					return new InputDigitalActionData_t() { bActive = 1, bState = 1 };
-				else
-					return new InputDigitalActionData_t()
-					{
-						bActive = 1,
-						bState = Input.GetKey(RedRoomQuestTranslateDigitalBackToInput[(int)digitalAction]) ? (byte)1 : (byte)0
-					};
-			}
-			else if (digitalAction == SteamInputHook.SteamInputDigital.RB)
-			{
-				if (Input.mouseScrollDelta.y > 0.5f)
-					return new InputDigitalActionData_t() { bActive = 1, bState = 1 };
-				else
-					return new InputDigitalActionData_t()
-					{
-						bActive = 1,
-						bState = Input.GetKey(RedRoomQuestTranslateDigitalBackToInput[(int)digitalAction]) ? (byte)1 : (byte)0
-					};
-			}
-
-			return new InputDigitalActionData_t()
-			{
-				bActive = 1,
-				bState = Input.GetKeyDown(RedRoomQuestTranslateDigitalBackToInput[(int)digitalAction]) ? (byte)1 : (byte)0
-			};
+			return GetStrokeInput(RedRoomQuestTranslateDigitalBackToInput[(int)digitalAction]);
 		}
 
 		private InputDigitalActionData_t TranslateDigitalInputMap(SteamInputHook.SteamInputDigital digitalAction)
 		{
-			//Zoom in
-			if (digitalAction == SteamInputHook.SteamInputDigital.LB)
-			{
-				if (Input.mouseScrollDelta.y < -0.5f)
-					return new InputDigitalActionData_t() { bActive = 1, bState = 1 };
-				else
-					return new InputDigitalActionData_t()
-					{
-						bActive = 1,
-						bState = Input.GetKey(MapTranslateDigitalBackToInput[(int)digitalAction]) ? (byte)1 : (byte)0
-					};
-			}
-			else if (digitalAction == SteamInputHook.SteamInputDigital.RB)
-			{
-				if (Input.mouseScrollDelta.y > 0.5f)
-					return new InputDigitalActionData_t() { bActive = 1, bState = 1 };
-				else
-					return new InputDigitalActionData_t()
-					{
-						bActive = 1,
-						bState = Input.GetKey(MapTranslateDigitalBackToInput[(int)digitalAction]) ? (byte)1 : (byte)0
-					};
-			}
+			return GetStrokeInput(MapTranslateDigitalBackToInput[(int)digitalAction]);
+		}
 
+		private InputDigitalActionData_t GetStrokeInput(KeyCode key)
+		{
 			return new InputDigitalActionData_t()
 			{
 				bActive = 1,
-				bState = Input.GetKey(MapTranslateDigitalBackToInput[(int)digitalAction]) ? (byte)1 : (byte)0
+				bState = (byte)(Input.GetKeyDown(key) ? 1 : 0)
 			};
 		}
 
@@ -216,7 +161,6 @@ namespace SuisHack.KeyboardSupport
 		private static KeyCode[] RedRoomTranslateDigitalBackToInput = new KeyCode[17];
 		private static KeyCode[] RedRoomQuestTranslateDigitalBackToInput = new KeyCode[17];
 		private static KeyCode[] MapTranslateDigitalBackToInput = new KeyCode[17];
-
 
 		public static void Initialize()
 		{
