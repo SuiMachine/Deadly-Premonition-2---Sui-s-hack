@@ -1,4 +1,5 @@
-﻿using Steamworks;
+﻿using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using Steamworks;
 using System.Collections.Generic;
 
 namespace SuisHack.KeyboardSupport
@@ -88,6 +89,20 @@ namespace SuisHack.KeyboardSupport
 		public static void InitializeKeyboardAndMouse()
 		{
 			HarmonyLib.Harmony harmonyInstance = Plugin.HarmonyInstance;
+			var originalGetConnectedControllersMethod = typeof(SteamInput).GetMethod(nameof(SteamInput.GetConnectedControllers), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+			var targetGetConnectedControllersMethod = typeof(SteamInputHook).GetMethod(nameof(GetConnectedControllersPostfix), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+			if (originalGetConnectedControllersMethod == null)
+			{
+				Plugin.Error("Original GetConnectedControllers was null");
+				return;
+			}
+
+			if (targetGetConnectedControllersMethod == null)
+			{
+				Plugin.Error("Target GetConnectedControllers was null");
+				return;
+			}
+
 			var originalGetAnalogActionMethod = typeof(SteamInput).GetMethod(nameof(SteamInput.GetAnalogActionData), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
 			var targetGetAnalogActionMethod = typeof(SteamInputHook).GetMethod(nameof(GetAnalogActionDataPrefix), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
 			if (originalGetAnalogActionMethod == null)
@@ -147,6 +162,7 @@ namespace SuisHack.KeyboardSupport
 				return;
 			}
 
+			harmonyInstance.Patch(originalGetConnectedControllersMethod, postfix: new HarmonyLib.HarmonyMethod(targetGetConnectedControllersMethod));
 			harmonyInstance.Patch(originalGetAnalogActionMethod, prefix: new HarmonyLib.HarmonyMethod(targetGetAnalogActionMethod));
 			harmonyInstance.Patch(originalGetDigitalActionMethod, prefix: new HarmonyLib.HarmonyMethod(targetGetDigitalActionMethod));
 			harmonyInstance.Patch(originalGetAnalogActionHandle, prefix: new HarmonyLib.HarmonyMethod(targetGetAnalogActionHandle));
@@ -166,6 +182,26 @@ namespace SuisHack.KeyboardSupport
 			return false;
 		}
 
+		private const ulong m_FakeControllerHandle = 0x6969696969696969; //Nice
+		private static bool m_FakeControllerHandleInjected = false;
+
+		public static void GetConnectedControllersPostfix(ref int __result, Il2CppStructArray<InputHandle_t> handlesOut)
+		{
+			if (__result > 0 || handlesOut == null || handlesOut.Length == 0)
+				return;
+
+			// Mirror the shape of a single real controller so PadInput marks itself
+			// connected and reaches the patched action data getters below.
+			handlesOut[0] = new InputHandle_t(m_FakeControllerHandle);
+			__result = 1;
+
+			if (!m_FakeControllerHandleInjected)
+			{
+				m_FakeControllerHandleInjected = true;
+				Plugin.Message("No controller detected, injecting fake controller handle for keyboard and mouse input");
+			}
+		}
+
 		public static bool GetAnalogActionDataPrefix(ref InputAnalogActionData_t __result, InputHandle_t inputHandle, InputAnalogActionHandle_t analogActionHandle)
 		{
 			if (SettingsGUI.Display)
@@ -180,7 +216,7 @@ namespace SuisHack.KeyboardSupport
 
 		public static bool GetDigitalActionDataPrefix(ref InputDigitalActionData_t __result, InputHandle_t inputHandle, InputDigitalActionHandle_t digitalActionHandle)
 		{
-			if (SettingsGUI.Display )
+			if (SettingsGUI.Display)
 			{
 				__result = new InputDigitalActionData_t();
 				return false;
